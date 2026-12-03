@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Kana SRS</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="fx-canvas"></canvas>
+
+  <!-- ГЛАВНЫЙ ЭКРАН -->
+  <div id="main-screen" class="screen active">
+    <div class="app-header">
+      <div class="brand">
+        <span class="brand-jp">仮名</span>
+        <span class="brand-title">Kana SRS</span>
+      </div>
+      <div class="stats-pills">
+        <span class="pill">Ряды: <b id="unlocked-count">1</b></span>
+        <span class="pill">Карточки: <b id="due-count">5</b></span>
+      </div>
+    </div>
+
+    <div class="segmented-control">
+      <button id="tab-h" class="seg-btn active" onclick="switchAlpha('hiragana')">Хирагана</button>
+      <button id="tab-k" class="seg-btn" onclick="switchAlpha('katakana')">Катакана</button>
+    </div>
+    
+    <div class="card streak-card">
+      <div class="streak-top">
+        <div class="streak-left">
+          <div class="streak-icon">🔥</div>
+          <div>
+            <div class="streak-title">Ударный режим</div>
+            <div class="streak-subtitle" id="streak-today">Сегодня решено: 0 / 20</div>
+          </div>
+        </div>
+        <div class="streak-badge"><b id="streak-count">0</b><span>дн.</span></div>
+      </div>
+      <div class="progress-track">
+        <div id="streak-bar" class="progress-fill" style="width: 0%;"></div>
+      </div>
+    </div>
+
+    <div class="card heatmap-card">
+      <div class="card-label">
+        <span>Активность</span>
+        <span class="muted">30 дней</span>
+      </div>
+      <div id="heatmap-grid" class="heatmap-grid"></div>
+    </div>
+    
+    <div class="section-title">Тренировка</div>
+    <div class="modes-bento">
+      <button class="mode-card accent-cyan" onclick="startTraining('classic')">
+        <div class="mode-icon">⚡</div>
+        <div class="mode-name">Классика</div>
+        <div class="mode-desc">Слоги и слова</div>
+      </button>
+      <button class="mode-card accent-gold" onclick="startTraining('draw')">
+        <div class="mode-icon">✍️</div>
+        <div class="mode-name">Холст</div>
+        <div class="mode-desc">Рисование</div>
+      </button>
+      <button class="mode-card accent-indigo" onclick="startTraining('reverse')">
+        <div class="mode-icon">🔄</div>
+        <div class="mode-name">Наоборот</div>
+        <div class="mode-desc">Тест по словам</div>
+      </button>
+      <button class="mode-card accent-crimson" onclick="startTraining('survival')">
+        <div class="mode-icon">⏱️</div>
+        <div class="mode-name">Выживание</div>
+        <div class="mode-desc">На время</div>
+      </button>
+    </div>
+    
+    <div class="section-title">Справочники</div>
+    <div class="ref-grid">
+      <button class="ref-btn" onclick="showScreen('table-screen'); renderTable();">
+        <span class="ref-jp">あ</span>
+        <span>Таблица слогов</span>
+      </button>
+      <button class="ref-btn" onclick="showScreen('words-screen'); renderWords();">
+        <span class="ref-jp">語</span>
+        <span>Словарь</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ТАБЛИЦА СЛОГОВ -->
+  <div id="table-screen" class="screen">
+    <div class="nav-bar">
+      <button class="back-btn" onclick="showScreen('main-screen')">← Назад</button>
+      <h3 id="table-title">Справочник</h3>
+      <div class="nav-spacer"></div>
+    </div>
+    <div id="kana-grid" class="kana-grid"></div>
+  </div>
+  
+  <!-- СЛОВАРЬ -->
+  <div id="words-screen" class="screen">
+    <div class="nav-bar">
+      <button class="back-btn" onclick="showScreen('main-screen')">← Назад</button>
+      <h3 id="words-title">Словарь</h3>
+      <div class="nav-spacer"></div>
+    </div>
+    <div id="words-list" class="words-list"></div>
+  </div>
+
+  <!-- ЭКРАН ТРЕНИРОВКИ -->
+  <div id="training-screen" class="screen">
+    <div class="nav-bar">
+      <button class="back-btn" onclick="finishTraining()">✕ Выйти</button>
+      <span id="session-progress" class="session-pill">Решено: 0</span>
+    </div>
+
+    <!-- HUD Выживания -->
+    <div id="survival-header" class="survival-hud" style="display:none;">
+      <div class="surv-top">
+        <span id="surv-score">Счет: 0</span>
+        <span id="surv-lives">❤️❤️❤️</span>
+      </div>
+      <div class="surv-track">
+        <div id="surv-timer-bar" class="surv-fill"></div>
+      </div>
+    </div>
+
+    <div id="flashcard-box" class="flashcard-box">
+      <div id="card-char" class="char-display">あ</div>
+      <div id="card-translation" class="card-translation"></div>
+    </div>
+    
+    <div id="test-mode" class="input-area">
+      <div class="options-grid" id="options-grid"></div>
+    </div>
+    
+    <div id="input-mode" class="input-area" style="display:none;">
+      <input type="text" id="romaji-input" placeholder="Введите ромадзи..." autocomplete="off" autocorrect="off" autocapitalize="none">
+      <button class="action-btn primary" id="check-btn" onclick="checkInputAnswer()">Проверить</button>
+    </div>
+
+    <!-- Режим рисования -->
+    <div id="draw-mode" class="input-area" style="display:none;">
+      <div class="canvas-container">
+        <canvas id="draw-canvas" width="280" height="280"></canvas>
+      </div>
+      <div class="btn-group" id="draw-actions">
+        <button class="action-btn ghost half" onclick="clearCanvas()">Очистить</button>
+        <button class="action-btn primary half" onclick="showDrawAnswer()">Проверить</button>
+      </div>
+      <div class="btn-group" id="draw-eval" style="display:none;">
+        <button class="action-btn danger half" onclick="evalDraw(false)">Забыл</button>
+        <button class="action-btn success half" onclick="evalDraw(true)">Помню</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
