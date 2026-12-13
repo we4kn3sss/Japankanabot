@@ -57,72 +57,1409 @@ const katakanaRaw = [
 ];
 
 const hiraganaVocab = [
-    { word: "あお", romaji: "ao", ru: "синий", reqRow: 1 },
-    { word: "あか", romaji: "aka", ru: "красный", reqRow: 2 },
-    { word: "いけ", romaji: "ike", ru: "пруд", reqRow: 2 },
-    { word: "あき", romaji: "aki", ru: "осень", reqRow: 2 },
-    { word: "かお", romaji: "kao", ru: "лицо", reqRow: 2 },
-    { word: "すし", romaji: "sushi", ru: "суши", reqRow: 3 },
-    { word: "さけ", romaji: "sake", ru: "сакэ/лосось", reqRow: 3 },
-    { word: "うそ", romaji: "uso", ru: "ложь", reqRow: 3 },
-    { word: "あせ", romaji: "ase", ru: "пот", reqRow: 3 },
-    { word: "ちか", romaji: "chika", ru: "подвал", reqRow: 4 },
-    { word: "くつ", romaji: "kutsu", ru: "обувь", reqRow: 4 },
-    { word: "いぬ", romaji: "inu", ru: "собака", reqRow: 5 },
-    { word: "ねこ", romaji: "neko", ru: "кошка", reqRow: 5 },
-    { word: "なに", romaji: "nani", ru: "что", reqRow: 5 },
-    { word: "はな", romaji: "hana", ru: "цветок", reqRow: 6 },
-    { word: "ほし", romaji: "hoshi", ru: "звезда", reqRow: 6 },
-    { word: "ふね", romaji: "fune", ru: "корабль", reqRow: 6 },
-    { word: "あめ", romaji: "ame", ru: "дождь", reqRow: 7 },
-    { word: "うみ", romaji: "umi", ru: "море", reqRow: 7 },
-    { word: "むし", romaji: "mushi", ru: "насекомое", reqRow: 7 },
-    { word: "ゆき", romaji: "yuki", ru: "снег", reqRow: 8 },
-    { word: "ふゆ", romaji: "fuyu", ru: "зима", reqRow: 8 },
-    { word: "とり", romaji: "tori", ru: "птица", reqRow: 9 },
-    { word: "さくら", romaji: "sakura", ru: "сакура", reqRow: 9 },
-    { word: "くるま", romaji: "kuruma", ru: "машина", reqRow: 9 },
-    { word: "わたし", romaji: "watashi", ru: "я", reqRow: 10 },
-    { word: "ほん", romaji: "hon", ru: "книга", reqRow: 11 },
-    { word: "みかん", romaji: "mikan", ru: "мандарин", reqRow: 11 },
-    { word: "かぎ", romaji: "kagi", ru: "ключ", reqRow: 12 },
-    { word: "みず", romaji: "mizu", ru: "вода", reqRow: 13 },
-    { word: "かぜ", romaji: "kaze", ru: "ветер", reqRow: 13 },
-    { word: "かぞく", romaji: "kazoku", ru: "семья", reqRow: 13 },
-    { word: "でんわ", romaji: "denwa", ru: "телефон", reqRow: 14 },
-    { word: "まど", romaji: "mado", ru: "окно", reqRow: 14 },
-    { word: "かばん", romaji: "kaban", ru: "сумка", reqRow: 15 },
-    { word: "えんぴつ", romaji: "enpitsu", ru: "карандаш", reqRow: 16 },
-    { word: "きょう", romaji: "kyou", ru: "сегодня", reqRow: 17 },
-    { word: "しゃしん", romaji: "shashin", ru: "фото", reqRow: 18 },
-    { word: "おちゃ", romaji: "ocha", ru: "чай", reqRow: 19 },
-    { word: "ひゃく", romaji: "hyaku", ru: "сто", reqRow: 21 }
+    {
+        "word": "いけ",
+        "romaji": "ike",
+        "ru": "пруд",
+        "topic": "Природа",
+        "reqRow": 2
+    },
+    {
+        "word": "あめ",
+        "romaji": "ame",
+        "ru": "дождь",
+        "topic": "Природа",
+        "reqRow": 7
+    },
+    {
+        "word": "うみ",
+        "romaji": "umi",
+        "ru": "море",
+        "topic": "Природа",
+        "reqRow": 7
+    },
+    {
+        "word": "やま",
+        "romaji": "yama",
+        "ru": "гора",
+        "topic": "Природа",
+        "reqRow": 8
+    },
+    {
+        "word": "かわ",
+        "romaji": "kawa",
+        "ru": "река",
+        "topic": "Природа",
+        "reqRow": 10
+    },
+    {
+        "word": "そら",
+        "romaji": "sora",
+        "ru": "небо",
+        "topic": "Природа",
+        "reqRow": 9
+    },
+    {
+        "word": "くも",
+        "romaji": "kumo",
+        "ru": "облако",
+        "topic": "Природа",
+        "reqRow": 7
+    },
+    {
+        "word": "ほし",
+        "romaji": "hoshi",
+        "ru": "звезда",
+        "topic": "Природа",
+        "reqRow": 6
+    },
+    {
+        "word": "つき",
+        "romaji": "tsuki",
+        "ru": "луна",
+        "topic": "Природа",
+        "reqRow": 4
+    },
+    {
+        "word": "ゆき",
+        "romaji": "yuki",
+        "ru": "снег",
+        "topic": "Природа",
+        "reqRow": 8
+    },
+    {
+        "word": "はな",
+        "romaji": "hana",
+        "ru": "цветок",
+        "topic": "Природа",
+        "reqRow": 6
+    },
+    {
+        "word": "さくら",
+        "romaji": "sakura",
+        "ru": "сакура",
+        "topic": "Природа",
+        "reqRow": 9
+    },
+    {
+        "word": "もり",
+        "romaji": "mori",
+        "ru": "лес",
+        "topic": "Природа",
+        "reqRow": 9
+    },
+    {
+        "word": "き",
+        "romaji": "ki",
+        "ru": "дерево",
+        "topic": "Природа",
+        "reqRow": 2
+    },
+    {
+        "word": "くさ",
+        "romaji": "kusa",
+        "ru": "трава",
+        "topic": "Природа",
+        "reqRow": 3
+    },
+    {
+        "word": "いし",
+        "romaji": "ishi",
+        "ru": "камень",
+        "topic": "Природа",
+        "reqRow": 3
+    },
+    {
+        "word": "みず",
+        "romaji": "mizu",
+        "ru": "вода",
+        "topic": "Природа",
+        "reqRow": 13
+    },
+    {
+        "word": "かぜ",
+        "romaji": "kaze",
+        "ru": "ветер",
+        "topic": "Природа",
+        "reqRow": 13
+    },
+    {
+        "word": "ひ",
+        "romaji": "hi",
+        "ru": "огонь / солнце",
+        "topic": "Природа",
+        "reqRow": 6
+    },
+    {
+        "word": "つち",
+        "romaji": "tsuchi",
+        "ru": "земля / почва",
+        "topic": "Природа",
+        "reqRow": 4
+    },
+    {
+        "word": "いぬ",
+        "romaji": "inu",
+        "ru": "собака",
+        "topic": "Животные",
+        "reqRow": 5
+    },
+    {
+        "word": "ねこ",
+        "romaji": "neko",
+        "ru": "кошка",
+        "topic": "Животные",
+        "reqRow": 5
+    },
+    {
+        "word": "とり",
+        "romaji": "tori",
+        "ru": "птица",
+        "topic": "Животные",
+        "reqRow": 9
+    },
+    {
+        "word": "さかな",
+        "romaji": "sakana",
+        "ru": "рыба",
+        "topic": "Животные",
+        "reqRow": 5
+    },
+    {
+        "word": "むし",
+        "romaji": "mushi",
+        "ru": "насекомое",
+        "topic": "Животные",
+        "reqRow": 7
+    },
+    {
+        "word": "うま",
+        "romaji": "uma",
+        "ru": "лошадь",
+        "topic": "Животные",
+        "reqRow": 7
+    },
+    {
+        "word": "うし",
+        "romaji": "ushi",
+        "ru": "корова",
+        "topic": "Животные",
+        "reqRow": 3
+    },
+    {
+        "word": "くま",
+        "romaji": "kuma",
+        "ru": "медведь",
+        "topic": "Животные",
+        "reqRow": 7
+    },
+    {
+        "word": "さる",
+        "romaji": "saru",
+        "ru": "обезьяна",
+        "topic": "Животные",
+        "reqRow": 9
+    },
+    {
+        "word": "とら",
+        "romaji": "tora",
+        "ru": "тигр",
+        "topic": "Животные",
+        "reqRow": 9
+    },
+    {
+        "word": "ぶた",
+        "romaji": "buta",
+        "ru": "свинья",
+        "topic": "Животные",
+        "reqRow": 15
+    },
+    {
+        "word": "ねずみ",
+        "romaji": "nezumi",
+        "ru": "мышь",
+        "topic": "Животные",
+        "reqRow": 13
+    },
+    {
+        "word": "うさぎ",
+        "romaji": "usagi",
+        "ru": "кролик",
+        "topic": "Животные",
+        "reqRow": 12
+    },
+    {
+        "word": "かめ",
+        "romaji": "kame",
+        "ru": "черепаха",
+        "topic": "Животные",
+        "reqRow": 7
+    },
+    {
+        "word": "あり",
+        "romaji": "ari",
+        "ru": "муравей",
+        "topic": "Животные",
+        "reqRow": 9
+    },
+    {
+        "word": "すし",
+        "romaji": "sushi",
+        "ru": "суши",
+        "topic": "Еда",
+        "reqRow": 3
+    },
+    {
+        "word": "さけ",
+        "romaji": "sake",
+        "ru": "сакэ / лосось",
+        "topic": "Еда",
+        "reqRow": 3
+    },
+    {
+        "word": "にく",
+        "romaji": "niku",
+        "ru": "мясо",
+        "topic": "Еда",
+        "reqRow": 5
+    },
+    {
+        "word": "たまご",
+        "romaji": "tamago",
+        "ru": "яйцо",
+        "topic": "Еда",
+        "reqRow": 12
+    },
+    {
+        "word": "ごはん",
+        "romaji": "gohan",
+        "ru": "рис / еда",
+        "topic": "Еда",
+        "reqRow": 12
+    },
+    {
+        "word": "おちゃ",
+        "romaji": "ocha",
+        "ru": "чай",
+        "topic": "Еда",
+        "reqRow": 19
+    },
+    {
+        "word": "みかん",
+        "romaji": "mikan",
+        "ru": "мандарин",
+        "topic": "Еда",
+        "reqRow": 11
+    },
+    {
+        "word": "りんご",
+        "romaji": "ringo",
+        "ru": "яблоко",
+        "topic": "Еда",
+        "reqRow": 12
+    },
+    {
+        "word": "ぶどう",
+        "romaji": "budou",
+        "ru": "виноград",
+        "topic": "Еда",
+        "reqRow": 15
+    },
+    {
+        "word": "もも",
+        "romaji": "momo",
+        "ru": "персик",
+        "topic": "Еда",
+        "reqRow": 7
+    },
+    {
+        "word": "なし",
+        "romaji": "nashi",
+        "ru": "груша",
+        "topic": "Еда",
+        "reqRow": 5
+    },
+    {
+        "word": "しお",
+        "romaji": "shio",
+        "ru": "соль",
+        "topic": "Еда",
+        "reqRow": 3
+    },
+    {
+        "word": "さとう",
+        "romaji": "satou",
+        "ru": "сахар",
+        "topic": "Еда",
+        "reqRow": 4
+    },
+    {
+        "word": "まめ",
+        "romaji": "mame",
+        "ru": "бобы",
+        "topic": "Еда",
+        "reqRow": 7
+    },
+    {
+        "word": "そば",
+        "romaji": "soba",
+        "ru": "гречневая лапша",
+        "topic": "Еда",
+        "reqRow": 15
+    },
+    {
+        "word": "わたし",
+        "romaji": "watashi",
+        "ru": "я",
+        "topic": "Люди и тело",
+        "reqRow": 10
+    },
+    {
+        "word": "あなた",
+        "romaji": "anata",
+        "ru": "ты / вы",
+        "topic": "Люди и тело",
+        "reqRow": 5
+    },
+    {
+        "word": "ひと",
+        "romaji": "hito",
+        "ru": "человек",
+        "topic": "Люди и тело",
+        "reqRow": 6
+    },
+    {
+        "word": "かぞく",
+        "romaji": "kazoku",
+        "ru": "семья",
+        "topic": "Люди и тело",
+        "reqRow": 13
+    },
+    {
+        "word": "ちち",
+        "romaji": "chichi",
+        "ru": "отец",
+        "topic": "Люди и тело",
+        "reqRow": 4
+    },
+    {
+        "word": "はは",
+        "romaji": "haha",
+        "ru": "мать",
+        "topic": "Люди и тело",
+        "reqRow": 6
+    },
+    {
+        "word": "あに",
+        "romaji": "ani",
+        "ru": "старший брат",
+        "topic": "Люди и тело",
+        "reqRow": 5
+    },
+    {
+        "word": "あね",
+        "romaji": "ane",
+        "ru": "старшая сестра",
+        "topic": "Люди и тело",
+        "reqRow": 5
+    },
+    {
+        "word": "こども",
+        "romaji": "kodomo",
+        "ru": "ребенок",
+        "topic": "Люди и тело",
+        "reqRow": 14
+    },
+    {
+        "word": "かお",
+        "romaji": "kao",
+        "ru": "лицо",
+        "topic": "Люди и тело",
+        "reqRow": 2
+    },
+    {
+        "word": "め",
+        "romaji": "me",
+        "ru": "глаз",
+        "topic": "Люди и тело",
+        "reqRow": 7
+    },
+    {
+        "word": "みみ",
+        "romaji": "mimi",
+        "ru": "ухо",
+        "topic": "Люди и тело",
+        "reqRow": 7
+    },
+    {
+        "word": "くち",
+        "romaji": "kuchi",
+        "ru": "рот",
+        "topic": "Люди и тело",
+        "reqRow": 4
+    },
+    {
+        "word": "て",
+        "romaji": "te",
+        "ru": "рука",
+        "topic": "Люди и тело",
+        "reqRow": 4
+    },
+    {
+        "word": "あし",
+        "romaji": "ashi",
+        "ru": "нога",
+        "topic": "Люди и тело",
+        "reqRow": 3
+    },
+    {
+        "word": "あたま",
+        "romaji": "atama",
+        "ru": "голова",
+        "topic": "Люди и тело",
+        "reqRow": 7
+    },
+    {
+        "word": "かみ",
+        "romaji": "kami",
+        "ru": "волосы / бумага",
+        "topic": "Люди и тело",
+        "reqRow": 7
+    },
+    {
+        "word": "こころ",
+        "romaji": "kokoro",
+        "ru": "сердце / душа",
+        "topic": "Люди и тело",
+        "reqRow": 9
+    },
+    {
+        "word": "いえ",
+        "romaji": "ie",
+        "ru": "дом",
+        "topic": "Быт и вещи",
+        "reqRow": 1
+    },
+    {
+        "word": "へや",
+        "romaji": "heya",
+        "ru": "комната",
+        "topic": "Быт и вещи",
+        "reqRow": 8
+    },
+    {
+        "word": "まど",
+        "romaji": "mado",
+        "ru": "окно",
+        "topic": "Быт и вещи",
+        "reqRow": 14
+    },
+    {
+        "word": "かぎ",
+        "romaji": "kagi",
+        "ru": "ключ",
+        "topic": "Быт и вещи",
+        "reqRow": 12
+    },
+    {
+        "word": "ほん",
+        "romaji": "hon",
+        "ru": "книга",
+        "topic": "Быт и вещи",
+        "reqRow": 11
+    },
+    {
+        "word": "かばん",
+        "romaji": "kaban",
+        "ru": "сумка",
+        "topic": "Быт и вещи",
+        "reqRow": 15
+    },
+    {
+        "word": "くつ",
+        "romaji": "kutsu",
+        "ru": "обувь",
+        "topic": "Быт и вещи",
+        "reqRow": 4
+    },
+    {
+        "word": "かさ",
+        "romaji": "kasa",
+        "ru": "зонт",
+        "topic": "Быт и вещи",
+        "reqRow": 3
+    },
+    {
+        "word": "とけい",
+        "romaji": "tokei",
+        "ru": "часы",
+        "topic": "Быт и вещи",
+        "reqRow": 4
+    },
+    {
+        "word": "でんわ",
+        "romaji": "denwa",
+        "ru": "телефон",
+        "topic": "Быт и вещи",
+        "reqRow": 14
+    },
+    {
+        "word": "しゃしん",
+        "romaji": "shashin",
+        "ru": "фотография",
+        "topic": "Быт и вещи",
+        "reqRow": 18
+    },
+    {
+        "word": "えんぴつ",
+        "romaji": "enpitsu",
+        "ru": "карандаш",
+        "topic": "Быт и вещи",
+        "reqRow": 16
+    },
+    {
+        "word": "つくえ",
+        "romaji": "tsukue",
+        "ru": "стол",
+        "topic": "Быт и вещи",
+        "reqRow": 4
+    },
+    {
+        "word": "いす",
+        "romaji": "isu",
+        "ru": "стул",
+        "topic": "Быт и вещи",
+        "reqRow": 3
+    },
+    {
+        "word": "くるま",
+        "romaji": "kuruma",
+        "ru": "машина",
+        "topic": "Быт и вещи",
+        "reqRow": 9
+    },
+    {
+        "word": "ふね",
+        "romaji": "fune",
+        "ru": "корабль",
+        "topic": "Быт и вещи",
+        "reqRow": 6
+    },
+    {
+        "word": "おかね",
+        "romaji": "okane",
+        "ru": "деньги",
+        "topic": "Быт и вещи",
+        "reqRow": 5
+    },
+    {
+        "word": "あお",
+        "romaji": "ao",
+        "ru": "синий",
+        "topic": "Цвета и время",
+        "reqRow": 1
+    },
+    {
+        "word": "あか",
+        "romaji": "aka",
+        "ru": "красный",
+        "topic": "Цвета и время",
+        "reqRow": 2
+    },
+    {
+        "word": "しろ",
+        "romaji": "shiro",
+        "ru": "белый",
+        "topic": "Цвета и время",
+        "reqRow": 9
+    },
+    {
+        "word": "くろ",
+        "romaji": "kuro",
+        "ru": "черный",
+        "topic": "Цвета и время",
+        "reqRow": 9
+    },
+    {
+        "word": "あき",
+        "romaji": "aki",
+        "ru": "осень",
+        "topic": "Цвета и время",
+        "reqRow": 2
+    },
+    {
+        "word": "ふゆ",
+        "romaji": "fuyu",
+        "ru": "зима",
+        "topic": "Цвета и время",
+        "reqRow": 8
+    },
+    {
+        "word": "はる",
+        "romaji": "haru",
+        "ru": "весна",
+        "topic": "Цвета и время",
+        "reqRow": 9
+    },
+    {
+        "word": "なつ",
+        "romaji": "natsu",
+        "ru": "лето",
+        "topic": "Цвета и время",
+        "reqRow": 5
+    },
+    {
+        "word": "あさ",
+        "romaji": "asa",
+        "ru": "утро",
+        "topic": "Цвета и время",
+        "reqRow": 3
+    },
+    {
+        "word": "よる",
+        "romaji": "yoru",
+        "ru": "ночь",
+        "topic": "Цвета и время",
+        "reqRow": 9
+    },
+    {
+        "word": "いま",
+        "romaji": "ima",
+        "ru": "сейчас",
+        "topic": "Цвета и время",
+        "reqRow": 7
+    },
+    {
+        "word": "きょう",
+        "romaji": "kyou",
+        "ru": "сегодня",
+        "topic": "Цвета и время",
+        "reqRow": 17
+    },
+    {
+        "word": "あした",
+        "romaji": "ashita",
+        "ru": "завтра",
+        "topic": "Цвета и время",
+        "reqRow": 4
+    },
+    {
+        "word": "ひゃく",
+        "romaji": "hyaku",
+        "ru": "сто",
+        "topic": "Цвета и время",
+        "reqRow": 21
+    },
+    {
+        "word": "なに",
+        "romaji": "nani",
+        "ru": "что",
+        "topic": "Цвета и время",
+        "reqRow": 5
+    }
 ];
 
 const katakanaVocab = [
-    { word: "コア", romaji: "koa", ru: "ядро", reqRow: 2 },
-    { word: "ケーキ", romaji: "keeki", ru: "торт", reqRow: 2 },
-    { word: "キス", romaji: "kisu", ru: "поцелуй", reqRow: 3 },
-    { word: "テスト", romaji: "tesuto", ru: "тест", reqRow: 4 },
-    { word: "テキスト", romaji: "tekisuto", ru: "текст", reqRow: 4 },
-    { word: "テニス", romaji: "tenisu", ru: "теннис", reqRow: 5 },
-    { word: "ナイフ", romaji: "naifu", ru: "нож", reqRow: 6 },
-    { word: "アニメ", romaji: "anime", ru: "аниме", reqRow: 7 },
-    { word: "メモ", romaji: "memo", ru: "заметка", reqRow: 7 },
-    { word: "カメラ", romaji: "kamera", ru: "камера", reqRow: 9 },
-    { word: "ミルク", romaji: "miruku", ru: "молоко", reqRow: 9 },
-    { word: "クラス", romaji: "kurasu", ru: "класс", reqRow: 9 },
-    { word: "トイレ", romaji: "toire", ru: "туалет", reqRow: 9 },
-    { word: "ワイン", romaji: "wain", ru: "вино", reqRow: 11 },
-    { word: "チキン", romaji: "chikin", ru: "курица", reqRow: 11 },
-    { word: "ゲーム", romaji: "geemu", ru: "игра", reqRow: 12 },
-    { word: "デザイン", romaji: "dezain", ru: "дизайн", reqRow: 14 },
-    { word: "ドア", romaji: "doa", ru: "дверь", reqRow: 14 },
-    { word: "バス", romaji: "basu", ru: "автобус", reqRow: 15 },
-    { word: "パン", romaji: "pan", ru: "хлеб", reqRow: 16 },
-    { word: "パソコン", romaji: "pasokon", ru: "ПК", reqRow: 16 },
-    { word: "ピアノ", romaji: "piano", ru: "пианино", reqRow: 16 },
-    { word: "シャツ", romaji: "shatsu", ru: "рубашка", reqRow: 18 }
+    {
+        "word": "ケーキ",
+        "romaji": "keeki",
+        "ru": "торт",
+        "topic": "Еда и напитки",
+        "reqRow": 2
+    },
+    {
+        "word": "パン",
+        "romaji": "pan",
+        "ru": "хлеб",
+        "topic": "Еда и напитки",
+        "reqRow": 16
+    },
+    {
+        "word": "ミルク",
+        "romaji": "miruku",
+        "ru": "молоко",
+        "topic": "Еда и напитки",
+        "reqRow": 9
+    },
+    {
+        "word": "ワイン",
+        "romaji": "wain",
+        "ru": "вино",
+        "topic": "Еда и напитки",
+        "reqRow": 11
+    },
+    {
+        "word": "チキン",
+        "romaji": "chikin",
+        "ru": "курица",
+        "topic": "Еда и напитки",
+        "reqRow": 11
+    },
+    {
+        "word": "チーズ",
+        "romaji": "chiizu",
+        "ru": "сыр",
+        "topic": "Еда и напитки",
+        "reqRow": 13
+    },
+    {
+        "word": "バター",
+        "romaji": "bataa",
+        "ru": "масло",
+        "topic": "Еда и напитки",
+        "reqRow": 15
+    },
+    {
+        "word": "サラダ",
+        "romaji": "sarada",
+        "ru": "салат",
+        "topic": "Еда и напитки",
+        "reqRow": 14
+    },
+    {
+        "word": "スープ",
+        "romaji": "suupu",
+        "ru": "суп",
+        "topic": "Еда и напитки",
+        "reqRow": 16
+    },
+    {
+        "word": "バナナ",
+        "romaji": "banana",
+        "ru": "банан",
+        "topic": "Еда и напитки",
+        "reqRow": 15
+    },
+    {
+        "word": "レモン",
+        "romaji": "remon",
+        "ru": "лимон",
+        "topic": "Еда и напитки",
+        "reqRow": 11
+    },
+    {
+        "word": "メロン",
+        "romaji": "meron",
+        "ru": "дыня",
+        "topic": "Еда и напитки",
+        "reqRow": 11
+    },
+    {
+        "word": "トマト",
+        "romaji": "tomato",
+        "ru": "помидор",
+        "topic": "Еда и напитки",
+        "reqRow": 7
+    },
+    {
+        "word": "カレー",
+        "romaji": "karee",
+        "ru": "карри",
+        "topic": "Еда и напитки",
+        "reqRow": 9
+    },
+    {
+        "word": "ラーメン",
+        "romaji": "raamen",
+        "ru": "рамен",
+        "topic": "Еда и напитки",
+        "reqRow": 11
+    },
+    {
+        "word": "ピザ",
+        "romaji": "piza",
+        "ru": "пицца",
+        "topic": "Еда и напитки",
+        "reqRow": 16
+    },
+    {
+        "word": "パスタ",
+        "romaji": "pasuta",
+        "ru": "паста",
+        "topic": "Еда и напитки",
+        "reqRow": 16
+    },
+    {
+        "word": "ビール",
+        "romaji": "biiru",
+        "ru": "пиво",
+        "topic": "Еда и напитки",
+        "reqRow": 15
+    },
+    {
+        "word": "コーラ",
+        "romaji": "koora",
+        "ru": "кола",
+        "topic": "Еда и напитки",
+        "reqRow": 9
+    },
+    {
+        "word": "アイス",
+        "romaji": "aisu",
+        "ru": "мороженое",
+        "topic": "Еда и напитки",
+        "reqRow": 3
+    },
+    {
+        "word": "パソコン",
+        "romaji": "pasokon",
+        "ru": "ПК",
+        "topic": "Техника и IT",
+        "reqRow": 16
+    },
+    {
+        "word": "スマホ",
+        "romaji": "sumaho",
+        "ru": "смартфон",
+        "topic": "Техника и IT",
+        "reqRow": 7
+    },
+    {
+        "word": "カメラ",
+        "romaji": "kamera",
+        "ru": "камера",
+        "topic": "Техника и IT",
+        "reqRow": 9
+    },
+    {
+        "word": "テレビ",
+        "romaji": "terebi",
+        "ru": "телевизор",
+        "topic": "Техника и IT",
+        "reqRow": 15
+    },
+    {
+        "word": "ラジオ",
+        "romaji": "rajio",
+        "ru": "радио",
+        "topic": "Техника и IT",
+        "reqRow": 13
+    },
+    {
+        "word": "ゲーム",
+        "romaji": "geemu",
+        "ru": "игра",
+        "topic": "Техника и IT",
+        "reqRow": 12
+    },
+    {
+        "word": "メール",
+        "romaji": "meeru",
+        "ru": "почта / email",
+        "topic": "Техника и IT",
+        "reqRow": 9
+    },
+    {
+        "word": "サイト",
+        "romaji": "saito",
+        "ru": "сайт",
+        "topic": "Техника и IT",
+        "reqRow": 4
+    },
+    {
+        "word": "データ",
+        "romaji": "deeta",
+        "ru": "данные",
+        "topic": "Техника и IT",
+        "reqRow": 14
+    },
+    {
+        "word": "コード",
+        "romaji": "koodo",
+        "ru": "код",
+        "topic": "Техника и IT",
+        "reqRow": 14
+    },
+    {
+        "word": "アプリ",
+        "romaji": "apuri",
+        "ru": "приложение",
+        "topic": "Техника и IT",
+        "reqRow": 16
+    },
+    {
+        "word": "マウス",
+        "romaji": "mausu",
+        "ru": "мышка",
+        "topic": "Техника и IT",
+        "reqRow": 7
+    },
+    {
+        "word": "ボタン",
+        "romaji": "botan",
+        "ru": "кнопка",
+        "topic": "Техника и IT",
+        "reqRow": 15
+    },
+    {
+        "word": "テスト",
+        "romaji": "tesuto",
+        "ru": "тест",
+        "topic": "Техника и IT",
+        "reqRow": 4
+    },
+    {
+        "word": "テキスト",
+        "romaji": "tekisuto",
+        "ru": "текст",
+        "topic": "Техника и IT",
+        "reqRow": 4
+    },
+    {
+        "word": "コア",
+        "romaji": "koa",
+        "ru": "ядро",
+        "topic": "Техника и IT",
+        "reqRow": 2
+    },
+    {
+        "word": "メモリ",
+        "romaji": "memori",
+        "ru": "память",
+        "topic": "Техника и IT",
+        "reqRow": 9
+    },
+    {
+        "word": "ロボ",
+        "romaji": "robo",
+        "ru": "робот",
+        "topic": "Техника и IT",
+        "reqRow": 15
+    },
+    {
+        "word": "ドア",
+        "romaji": "doa",
+        "ru": "дверь",
+        "topic": "Дом и вещи",
+        "reqRow": 14
+    },
+    {
+        "word": "トイレ",
+        "romaji": "toire",
+        "ru": "туалет",
+        "topic": "Дом и вещи",
+        "reqRow": 9
+    },
+    {
+        "word": "ナイフ",
+        "romaji": "naifu",
+        "ru": "нож",
+        "topic": "Дом и вещи",
+        "reqRow": 6
+    },
+    {
+        "word": "メモ",
+        "romaji": "memo",
+        "ru": "заметка",
+        "topic": "Дом и вещи",
+        "reqRow": 7
+    },
+    {
+        "word": "ペン",
+        "romaji": "pen",
+        "ru": "ручка",
+        "topic": "Дом и вещи",
+        "reqRow": 16
+    },
+    {
+        "word": "ノート",
+        "romaji": "nooto",
+        "ru": "тетрадь",
+        "topic": "Дом и вещи",
+        "reqRow": 5
+    },
+    {
+        "word": "テーブル",
+        "romaji": "teeburu",
+        "ru": "стол",
+        "topic": "Дом и вещи",
+        "reqRow": 15
+    },
+    {
+        "word": "ランプ",
+        "romaji": "ranpu",
+        "ru": "лампа",
+        "topic": "Дом и вещи",
+        "reqRow": 16
+    },
+    {
+        "word": "タオル",
+        "romaji": "taoru",
+        "ru": "полотенце",
+        "topic": "Дом и вещи",
+        "reqRow": 9
+    },
+    {
+        "word": "ガラス",
+        "romaji": "garasu",
+        "ru": "стекло",
+        "topic": "Дом и вещи",
+        "reqRow": 12
+    },
+    {
+        "word": "カード",
+        "romaji": "kaado",
+        "ru": "карта",
+        "topic": "Дом и вещи",
+        "reqRow": 14
+    },
+    {
+        "word": "マスク",
+        "romaji": "masuku",
+        "ru": "маска",
+        "topic": "Дом и вещи",
+        "reqRow": 7
+    },
+    {
+        "word": "ブラシ",
+        "romaji": "burashi",
+        "ru": "щетка",
+        "topic": "Дом и вещи",
+        "reqRow": 15
+    },
+    {
+        "word": "ガス",
+        "romaji": "gasu",
+        "ru": "газ",
+        "topic": "Дом и вещи",
+        "reqRow": 12
+    },
+    {
+        "word": "ビル",
+        "romaji": "biru",
+        "ru": "здание",
+        "topic": "Дом и вещи",
+        "reqRow": 15
+    },
+    {
+        "word": "ルーム",
+        "romaji": "ruumu",
+        "ru": "комната",
+        "topic": "Дом и вещи",
+        "reqRow": 9
+    },
+    {
+        "word": "カバン",
+        "romaji": "kaban",
+        "ru": "сумка",
+        "topic": "Дом и вещи",
+        "reqRow": 15
+    },
+    {
+        "word": "シャツ",
+        "romaji": "shatsu",
+        "ru": "рубашка",
+        "topic": "Одежда и стиль",
+        "reqRow": 18
+    },
+    {
+        "word": "コート",
+        "romaji": "kooto",
+        "ru": "пальто",
+        "topic": "Одежда и стиль",
+        "reqRow": 4
+    },
+    {
+        "word": "スーツ",
+        "romaji": "suutsu",
+        "ru": "костюм",
+        "topic": "Одежда и стиль",
+        "reqRow": 4
+    },
+    {
+        "word": "ジーンズ",
+        "romaji": "jiinzu",
+        "ru": "джинсы",
+        "topic": "Одежда и стиль",
+        "reqRow": 13
+    },
+    {
+        "word": "スカート",
+        "romaji": "sukaato",
+        "ru": "юбка",
+        "topic": "Одежда и стиль",
+        "reqRow": 4
+    },
+    {
+        "word": "ドレス",
+        "romaji": "doresu",
+        "ru": "платье",
+        "topic": "Одежда и стиль",
+        "reqRow": 14
+    },
+    {
+        "word": "ブーツ",
+        "romaji": "buutsu",
+        "ru": "ботинки",
+        "topic": "Одежда и стиль",
+        "reqRow": 15
+    },
+    {
+        "word": "ベルト",
+        "romaji": "beruto",
+        "ru": "ремень",
+        "topic": "Одежда и стиль",
+        "reqRow": 15
+    },
+    {
+        "word": "ネクタイ",
+        "romaji": "nekutai",
+        "ru": "галстук",
+        "topic": "Одежда и стиль",
+        "reqRow": 5
+    },
+    {
+        "word": "ズボン",
+        "romaji": "zubon",
+        "ru": "брюки",
+        "topic": "Одежда и стиль",
+        "reqRow": 15
+    },
+    {
+        "word": "リング",
+        "romaji": "ringu",
+        "ru": "кольцо",
+        "topic": "Одежда и стиль",
+        "reqRow": 12
+    },
+    {
+        "word": "デザイン",
+        "romaji": "dezain",
+        "ru": "дизайн",
+        "topic": "Одежда и стиль",
+        "reqRow": 14
+    },
+    {
+        "word": "サイズ",
+        "romaji": "saizu",
+        "ru": "размер",
+        "topic": "Одежда и стиль",
+        "reqRow": 13
+    },
+    {
+        "word": "カラー",
+        "romaji": "karaa",
+        "ru": "цвет",
+        "topic": "Одежда и стиль",
+        "reqRow": 9
+    },
+    {
+        "word": "テニス",
+        "romaji": "tenisu",
+        "ru": "теннис",
+        "topic": "Спорт и досуг",
+        "reqRow": 5
+    },
+    {
+        "word": "アニメ",
+        "romaji": "anime",
+        "ru": "аниме",
+        "topic": "Спорт и досуг",
+        "reqRow": 7
+    },
+    {
+        "word": "ピアノ",
+        "romaji": "piano",
+        "ru": "пианино",
+        "topic": "Спорт и досуг",
+        "reqRow": 16
+    },
+    {
+        "word": "ギター",
+        "romaji": "gitaa",
+        "ru": "гитара",
+        "topic": "Спорт и досуг",
+        "reqRow": 12
+    },
+    {
+        "word": "ゴルフ",
+        "romaji": "gorufu",
+        "ru": "гольф",
+        "topic": "Спорт и досуг",
+        "reqRow": 12
+    },
+    {
+        "word": "スキー",
+        "romaji": "sukii",
+        "ru": "лыжи",
+        "topic": "Спорт и досуг",
+        "reqRow": 3
+    },
+    {
+        "word": "プール",
+        "romaji": "puuru",
+        "ru": "бассейн",
+        "topic": "Спорт и досуг",
+        "reqRow": 16
+    },
+    {
+        "word": "ジム",
+        "romaji": "jimu",
+        "ru": "спортзал",
+        "topic": "Спорт и досуг",
+        "reqRow": 13
+    },
+    {
+        "word": "スポーツ",
+        "romaji": "supootsu",
+        "ru": "спорт",
+        "topic": "Спорт и досуг",
+        "reqRow": 16
+    },
+    {
+        "word": "チーム",
+        "romaji": "chiimu",
+        "ru": "команда",
+        "topic": "Спорт и досуг",
+        "reqRow": 7
+    },
+    {
+        "word": "ルール",
+        "romaji": "ruuru",
+        "ru": "правило",
+        "topic": "Спорт и досуг",
+        "reqRow": 9
+    },
+    {
+        "word": "ゴール",
+        "romaji": "gooru",
+        "ru": "гол / цель",
+        "topic": "Спорт и досуг",
+        "reqRow": 12
+    },
+    {
+        "word": "ボール",
+        "romaji": "booru",
+        "ru": "мяч",
+        "topic": "Спорт и досуг",
+        "reqRow": 15
+    },
+    {
+        "word": "ダンス",
+        "romaji": "dansu",
+        "ru": "танец",
+        "topic": "Спорт и досуг",
+        "reqRow": 14
+    },
+    {
+        "word": "ドラマ",
+        "romaji": "dorama",
+        "ru": "драма / сериал",
+        "topic": "Спорт и досуг",
+        "reqRow": 14
+    },
+    {
+        "word": "マンガ",
+        "romaji": "manga",
+        "ru": "манга",
+        "topic": "Спорт и досуг",
+        "reqRow": 12
+    },
+    {
+        "word": "バス",
+        "romaji": "basu",
+        "ru": "автобус",
+        "topic": "Места и транспорт",
+        "reqRow": 15
+    },
+    {
+        "word": "タクシー",
+        "romaji": "takushii",
+        "ru": "такси",
+        "topic": "Места и транспорт",
+        "reqRow": 4
+    },
+    {
+        "word": "バイク",
+        "romaji": "baiku",
+        "ru": "мотоцикл",
+        "topic": "Места и транспорт",
+        "reqRow": 15
+    },
+    {
+        "word": "ホテル",
+        "romaji": "hoteru",
+        "ru": "отель",
+        "topic": "Места и транспорт",
+        "reqRow": 9
+    },
+    {
+        "word": "クラス",
+        "romaji": "kurasu",
+        "ru": "класс",
+        "topic": "Места и транспорт",
+        "reqRow": 9
+    },
+    {
+        "word": "スーパー",
+        "romaji": "suupaa",
+        "ru": "супермаркет",
+        "topic": "Места и транспорт",
+        "reqRow": 16
+    },
+    {
+        "word": "デパート",
+        "romaji": "depaato",
+        "ru": "универмаг",
+        "topic": "Места и транспорт",
+        "reqRow": 16
+    },
+    {
+        "word": "バー",
+        "romaji": "baa",
+        "ru": "бар",
+        "topic": "Места и транспорт",
+        "reqRow": 15
+    },
+    {
+        "word": "パーク",
+        "romaji": "paaku",
+        "ru": "парк",
+        "topic": "Места и транспорт",
+        "reqRow": 16
+    },
+    {
+        "word": "センター",
+        "romaji": "sentaa",
+        "ru": "центр",
+        "topic": "Места и транспорт",
+        "reqRow": 11
+    },
+    {
+        "word": "アジア",
+        "romaji": "ajia",
+        "ru": "Азия",
+        "topic": "Места и транспорт",
+        "reqRow": 13
+    },
+    {
+        "word": "アメリカ",
+        "romaji": "amerika",
+        "ru": "Америка",
+        "topic": "Места и транспорт",
+        "reqRow": 9
+    },
+    {
+        "word": "ロシア",
+        "romaji": "roshia",
+        "ru": "Россия",
+        "topic": "Места и транспорт",
+        "reqRow": 9
+    },
+    {
+        "word": "カナダ",
+        "romaji": "kanada",
+        "ru": "Канада",
+        "topic": "Места и транспорт",
+        "reqRow": 14
+    },
+    {
+        "word": "インド",
+        "romaji": "indo",
+        "ru": "Индия",
+        "topic": "Места и транспорт",
+        "reqRow": 14
+    }
 ];
 
 function buildDeck(raw, prefix) {
@@ -470,28 +1807,82 @@ function renderTable() {
     grid.innerHTML = html;
 }
 
-function renderWords() {
+let selectedTopic = 'Все';
+
+function selectTopic(topic) {
+    selectedTopic = topic;
+    renderWords(false);
+}
+
+function renderWords(resetTopic = true) {
+    if (resetTopic) selectedTopic = 'Все';
     const unlocked = state.unlockedRows[state.currentAlphabet];
     const vocab = state.currentAlphabet === 'hiragana' ? hiraganaVocab : katakanaVocab;
     const list = document.getElementById('words-list');
-    document.getElementById('words-title').innerText = state.currentAlphabet === 'hiragana' ? 'Слова (Хирагана)' : 'Слова (Катакана)';
+    const filtersEl = document.getElementById('topic-filters');
+    const counterEl = document.getElementById('words-counter');
+    
+    document.getElementById('words-title').innerText = state.currentAlphabet === 'hiragana' ? 'Хирагана' : 'Катакана';
     
     let availableWords = vocab.filter(w => w.reqRow <= unlocked);
+    counterEl.innerText = `${availableWords.length} / ${vocab.length}`;
+    
+    // Собираем уникальные темы
+    let topics = ['Все'];
+    vocab.forEach(w => {
+        if (!topics.includes(w.topic)) topics.push(w.topic);
+    });
+    
+    let filtersHtml = '';
+    topics.forEach(t => {
+        let isActive = (t === selectedTopic) ? 'active' : '';
+        filtersHtml += `<button class="topic-chip ${isActive}" onclick="selectTopic('${t}')">${t}</button>`;
+    });
+    filtersEl.innerHTML = filtersHtml;
+    
     if (availableWords.length === 0) {
         list.innerHTML = '<p style="text-align:center; color:var(--muted); margin-top:24px;">Слова появятся здесь по мере открытия новых слогов.</p>';
         return;
     }
     
+    let filtered = selectedTopic === 'Все'
+        ? availableWords
+        : availableWords.filter(w => w.topic === selectedTopic);
+        
+    if (filtered.length === 0) {
+        list.innerHTML = '<p style="text-align:center; color:var(--muted); margin-top:24px;">В этой теме пока нет открытых слов — откройте больше рядов слогов.</p>';
+        return;
+    }
+    
     let html = '';
-    availableWords.forEach(w => {
-        html += `<div class="word-item">
-                    <div>
-                        <div class="word-jp">${w.word}</div>
-                        <div class="word-romaji">${w.romaji}</div>
-                    </div>
-                    <div class="word-ru">${w.ru}</div>
-                 </div>`;
-    });
+    if (selectedTopic === 'Все') {
+        let activeTopics = topics.slice(1);
+        activeTopics.forEach(t => {
+            let group = filtered.filter(w => w.topic === t);
+            if (group.length > 0) {
+                html += `<div class="topic-group-title">${t} (${group.length})</div>`;
+                group.forEach(w => {
+                    html += `<div class="word-item">
+                                <div>
+                                    <div class="word-jp">${w.word}</div>
+                                    <div class="word-romaji">${w.romaji}</div>
+                                </div>
+                                <div class="word-ru">${w.ru}</div>
+                             </div>`;
+                });
+            }
+        });
+    } else {
+        filtered.forEach(w => {
+            html += `<div class="word-item">
+                        <div>
+                            <div class="word-jp">${w.word}</div>
+                            <div class="word-romaji">${w.romaji}</div>
+                        </div>
+                        <div class="word-ru">${w.ru}</div>
+                     </div>`;
+        });
+    }
     list.innerHTML = html;
 }
 

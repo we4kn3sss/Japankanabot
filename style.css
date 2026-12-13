@@ -583,3 +583,44 @@ input[type="text"]:focus {
   background-color: var(--crimson-soft) !important;
   color: var(--crimson) !important;
 }
+
+/* Topic Filters & Grouped Dictionary */
+.topic-filters {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 10px;
+  margin-bottom: 6px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.topic-filters::-webkit-scrollbar { display: none; }
+
+.topic-chip {
+  flex: 0 0 auto;
+  padding: 8px 13px;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s var(--ease);
+}
+.topic-chip.active {
+  background: var(--cyan-soft);
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+.topic-chip:active { transform: scale(0.95); }
+
+.topic-group-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  color: var(--muted);
+  margin: 12px 0 4px 4px;
+}
+.topic-group-title:first-child { margin-top: 2px; }
