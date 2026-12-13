@@ -1468,39 +1468,61 @@ function buildDeck(raw, prefix) {
     raw.forEach((item, i) => {
         if(i > 0 && i % 5 === 0) row++;
         if(item[0] !== "-") {
-            deck.push({ id: prefix + "_" + item[1], char: item[0], romaji: item[1], row: row, level: 0 });
+            deck.push({ id: prefix + "_" + item[1], char: item[0], romaji: item[1], row: row, level: 0, mistakes: 0 });
         }
     });
     return deck;
 }
 
-let state = JSON.parse(localStorage.getItem('kanaState')) || {};
-if (!state.hiragana) {
-    state = {
-        currentAlphabet: 'hiragana', unlockedRows: { hiragana: 1, katakana: 1 },
-        hiragana: buildDeck(hiraganaRaw, 'h'), katakana: buildDeck(katakanaRaw, 'k'),
-        streak: 0, lastTrainDate: null, cardsToday: 0, history: {}
+function createDefaultState() {
+    return {
+        currentAlphabet: 'hiragana',
+        unlockedRows: { hiragana: 1, katakana: 1 },
+        hiragana: buildDeck(hiraganaRaw, 'h'),
+        katakana: buildDeck(katakanaRaw, 'k'),
+        streak: 0,
+        lastTrainDate: null,
+        cardsToday: 0,
+        history: {},
+        isPro: false,
+        stats: { totalCorrect: 0, totalWrong: 0, maxStreak: 0, bestSurvival: 0 }
     };
-} else {
-    if(state.streak === undefined) state.streak = 0;
-    if(state.lastTrainDate === undefined) state.lastTrainDate = null;
-    if(state.cardsToday === undefined) state.cardsToday = 0;
-    if(state.history === undefined) state.history = {};
-    
+}
+
+function normalizeState(st) {
+    if (!st || !st.hiragana || !st.katakana) return createDefaultState();
+    if (!st.unlockedRows) st.unlockedRows = { hiragana: 1, katakana: 1 };
+    if (st.streak === undefined) st.streak = 0;
+    if (st.lastTrainDate === undefined) st.lastTrainDate = null;
+    if (st.cardsToday === undefined) st.cardsToday = 0;
+    if (!st.history) st.history = {};
+    if (st.isPro === undefined) st.isPro = false;
+    if (!st.stats) st.stats = { totalCorrect: 0, totalWrong: 0, maxStreak: st.streak || 0, bestSurvival: 0 };
+    if (st.stats.maxStreak < st.streak) st.stats.maxStreak = st.streak;
+
     let fullHiragana = buildDeck(hiraganaRaw, 'h');
     let fullKatakana = buildDeck(katakanaRaw, 'k');
-    
+
     fullHiragana.forEach(fc => {
-        let existing = state.hiragana.find(c => c.id === fc.id);
-        if (!existing) state.hiragana.push(fc);
-        else existing.nextReview = undefined;
+        let existing = st.hiragana.find(c => c.id === fc.id);
+        if (!existing) st.hiragana.push(fc);
+        else {
+            existing.nextReview = undefined;
+            if (existing.mistakes === undefined) existing.mistakes = 0;
+        }
     });
     fullKatakana.forEach(fc => {
-        let existing = state.katakana.find(c => c.id === fc.id);
-        if (!existing) state.katakana.push(fc);
-        else existing.nextReview = undefined;
+        let existing = st.katakana.find(c => c.id === fc.id);
+        if (!existing) st.katakana.push(fc);
+        else {
+            existing.nextReview = undefined;
+            if (existing.mistakes === undefined) existing.mistakes = 0;
+        }
     });
+    return st;
 }
+
+let state = normalizeState(JSON.parse(localStorage.getItem('kanaState')));
 function saveState() { localStorage.setItem('kanaState', JSON.stringify(state)); }
 
 // --- FX: Частицы ---
@@ -1567,13 +1589,18 @@ let cardsPracticed = 0;
 let currentCard = null;
 let recentCards = []; 
 let isAnimating = false;
-let currentMode = 'classic';
+let currentMode = 'classic'; // 'classic', 'draw', 'reverse', 'survival', 'builder', 'mistakes'
 let isWordCard = false;
 
 let survInterval = null;
 let survLives = 3;
 let survScore = 0;
 let survTimeLeft = 4000;
+
+// Builder state
+let builderTargetTokens = [];
+let builderBankTiles = []; // [{ text, used }]
+let builderSelected = [];  // array of indices into builderBankTiles
 
 // Звук ответа
 let audioCtx = null;
@@ -1676,6 +1703,42 @@ function evalDraw(isCorrect) {
     else handleIncorrect();
 }
 
+// --- PRO Modal & Demo ---
+let pendingProMode = null;
+
+function openProModal(mode) {
+    pendingProMode = mode || null;
+    document.getElementById('pro-modal').style.display = 'flex';
+}
+
+function closeProModal(e) {
+    if (e && e.target !== document.getElementById('pro-modal')) return;
+    document.getElementById('pro-modal').style.display = 'none';
+    pendingProMode = null;
+}
+
+function activateProDemo() {
+    state.isPro = true;
+    saveState();
+    document.getElementById('pro-modal').style.display = 'none';
+    fireConfetti();
+    updateMainScreen();
+    let modeToLaunch = pendingProMode;
+    pendingProMode = null;
+    if (modeToLaunch) {
+        startTraining(modeToLaunch);
+    }
+}
+
+function toggleProDemo(enabled) {
+    state.isPro = enabled;
+    saveState();
+    if (enabled) fireConfetti();
+    renderStats();
+    updateMainScreen();
+}
+
+// --- Streak & Stats ---
 function checkStreak() {
     let today = new Date().toDateString();
     if (state.lastTrainDate !== today) {
@@ -1699,6 +1762,7 @@ function incrementStreak() {
         state.cardsToday++;
         if (state.cardsToday === 20) {
             state.streak++;
+            if (state.streak > state.stats.maxStreak) state.stats.maxStreak = state.streak;
             state.lastTrainDate = today;
             fireConfetti();
             tg.showAlert(`🔥 Отличная работа! Ваш стрик теперь: ${state.streak} дн.`);
@@ -1731,10 +1795,21 @@ function updateMainScreen() {
     const deck = state[state.currentAlphabet];
     const unlockedCount = state.unlockedRows[state.currentAlphabet];
     let availableCount = deck.filter(c => c.row <= unlockedCount).length;
+    let mistakeCount = deck.filter(c => c.row <= unlockedCount && (c.mistakes || 0) > 0).length;
     
     document.getElementById('unlocked-count').innerText = unlockedCount;
     document.getElementById('due-count').innerText = availableCount;
     document.getElementById('streak-count').innerText = state.streak;
+    document.getElementById('header-pro-pill').style.display = state.isPro ? 'inline-block' : 'none';
+    
+    document.querySelectorAll('[data-pro-badge]').forEach(el => {
+        el.innerText = state.isPro ? 'PRO ✓' : 'PRO';
+        el.classList.toggle('unlocked', state.isPro);
+    });
+
+    document.getElementById('mistakes-desc').innerText = mistakeCount > 0
+        ? `Сложных: ${mistakeCount}`
+        : 'Слабые места';
     
     let pct = Math.min(100, (state.cardsToday / 20) * 100);
     document.getElementById('streak-bar').style.width = pct + '%';
@@ -1770,6 +1845,98 @@ function renderHeatmap() {
         html += `<div class="heat-cell ${heatClass}"></div>`;
     }
     grid.innerHTML = html;
+}
+
+// --- Stats & Backup ---
+function renderStats() {
+    document.getElementById('pro-toggle').checked = !!state.isPro;
+    document.getElementById('pro-status-label').innerText = state.isPro ? 'PRO активен ✨' : 'Бесплатный тариф';
+
+    let total = (state.stats.totalCorrect || 0) + (state.stats.totalWrong || 0);
+    let acc = total > 0 ? Math.round((state.stats.totalCorrect / total) * 100) : 0;
+    document.getElementById('stat-accuracy').innerText = `${acc}%`;
+    document.getElementById('stat-total-answers').innerText = `${total} ответов`;
+    document.getElementById('stat-best-surv').innerText = state.stats.bestSurvival || 0;
+    document.getElementById('stat-max-streak').innerText = `${Math.max(state.stats.maxStreak || 0, state.streak)} дн.`;
+
+    const deck = state[state.currentAlphabet];
+    const unlocked = state.unlockedRows[state.currentAlphabet];
+    let mastered = deck.filter(c => c.level >= 2).length;
+    document.getElementById('stat-mastered').innerText = `${mastered} / ${deck.length}`;
+    document.getElementById('stat-mastered-sub').innerText = state.currentAlphabet === 'hiragana' ? 'хирагана (ур. 2+)' : 'катакана (ур. 2+)';
+    document.getElementById('hardest-alpha-label').innerText = state.currentAlphabet === 'hiragana' ? 'Хирагана' : 'Катакана';
+
+    let hardest = deck
+        .filter(c => c.row <= unlocked && (c.mistakes || 0) > 0)
+        .sort((a, b) => (b.mistakes || 0) - (a.mistakes || 0))
+        .slice(0, 6);
+
+    const hardestEl = document.getElementById('hardest-list');
+    const practiceBtn = document.getElementById('practice-mistakes-btn');
+
+    if (hardest.length === 0) {
+        hardestEl.innerHTML = '<span class="muted">Ошибок пока нет — отличная точность!</span>';
+        practiceBtn.style.display = 'none';
+    } else {
+        hardestEl.innerHTML = hardest.map(c =>
+            `<div class="hard-chip"><b>${c.char}</b><span class="muted">${c.romaji}</span><span>×${c.mistakes}</span></div>`
+        ).join('');
+        practiceBtn.style.display = 'block';
+    }
+}
+
+function encodeState(obj) {
+    let json = JSON.stringify(obj);
+    return btoa(unescape(encodeURIComponent(json)));
+}
+
+function decodeState(str) {
+    let json = decodeURIComponent(escape(atob(str.trim())));
+    return JSON.parse(json);
+}
+
+function exportProgress() {
+    try {
+        let code = encodeState(state);
+        let ta = document.getElementById('backup-code');
+        ta.value = code;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code).then(() => {
+                tg.showAlert("Код сохранения скопирован в буфер обмена! Сохраните его в надежном месте.");
+            }).catch(() => {
+                ta.select();
+                tg.showAlert("Код сгенерирован в поле ниже — выделите и скопируйте его.");
+            });
+        } else {
+            ta.select();
+            tg.showAlert("Код сгенерирован в поле ниже — выделите и скопируйте его.");
+        }
+    } catch (e) {
+        tg.showAlert("Не удалось создать код сохранения.");
+    }
+}
+
+function importProgress() {
+    let code = document.getElementById('backup-code').value.trim();
+    if (!code) {
+        tg.showAlert("Вставьте код сохранения в текстовое поле.");
+        return;
+    }
+    try {
+        let parsed = decodeState(code);
+        if (!parsed || !Array.isArray(parsed.hiragana) || !Array.isArray(parsed.katakana)) {
+            throw new Error("Invalid format");
+        }
+        state = normalizeState(parsed);
+        saveState();
+        document.getElementById('backup-code').value = '';
+        renderStats();
+        updateMainScreen();
+        fireConfetti();
+        tg.showAlert("Прогресс успешно восстановлен!");
+    } catch (e) {
+        tg.showAlert("Неверный код сохранения. Проверьте, что строка скопирована полностью.");
+    }
 }
 
 function renderTable() {
@@ -1827,7 +1994,6 @@ function renderWords(resetTopic = true) {
     let availableWords = vocab.filter(w => w.reqRow <= unlocked);
     counterEl.innerText = `${availableWords.length} / ${vocab.length}`;
     
-    // Собираем уникальные темы
     let topics = ['Все'];
     vocab.forEach(w => {
         if (!topics.includes(w.topic)) topics.push(w.topic);
@@ -1886,6 +2052,7 @@ function renderWords(resetTopic = true) {
     list.innerHTML = html;
 }
 
+// --- Survival ---
 function startSurvivalTimer() {
     clearInterval(survInterval);
     survTimeLeft = 4000;
@@ -1920,6 +2087,10 @@ function timeOutSurvival() {
     playSound('incorrect');
     animateCard('card-shake');
     
+    state.stats.totalWrong++;
+    currentCard.mistakes = (currentCard.mistakes || 0) + 1;
+    saveState();
+
     let correctAnswer = currentCard.romaji;
     let btns = document.getElementById('options-grid').getElementsByTagName('button');
     for(let b of btns) {
@@ -1933,7 +2104,12 @@ function handleSurvivalMiss() {
     survLives--;
     updateSurvivalUI();
     if (survLives <= 0) {
-        tg.showAlert(`Игра окончена! Ваш счет: ${survScore}`, function() {
+        if (survScore > (state.stats.bestSurvival || 0)) {
+            state.stats.bestSurvival = survScore;
+            saveState();
+            fireConfetti();
+        }
+        tg.showAlert(`Игра окончена! Ваш счет: ${survScore} (Рекорд: ${state.stats.bestSurvival})`, function() {
             finishTraining();
         });
     } else {
@@ -1942,18 +2118,148 @@ function handleSurvivalMiss() {
     }
 }
 
+// --- Word Builder Helpers ---
+function splitWordIntoKana(word, deck) {
+    let known = new Set(deck.map(c => c.char));
+    let tokens = [];
+    let i = 0;
+    while (i < word.length) {
+        if (i + 2 <= word.length && known.has(word.slice(i, i + 2))) {
+            tokens.push(word.slice(i, i + 2));
+            i += 2;
+        } else {
+            tokens.push(word[i]);
+            i += 1;
+        }
+    }
+    return tokens;
+}
+
+function setupBuilder(wordObj, deck, unlocked) {
+    builderTargetTokens = splitWordIntoKana(wordObj.word, deck);
+    builderSelected = [];
+
+    let tiles = [...builderTargetTokens];
+    let targetSize = Math.max(6, Math.min(8, builderTargetTokens.length + 3));
+    let pool = deck.filter(c => c.row <= unlocked).map(c => c.char);
+    if (pool.length < targetSize) pool = deck.map(c => c.char);
+
+    let attempts = 0;
+    while (tiles.length < targetSize && attempts < 100) {
+        attempts++;
+        let randChar = pool[Math.floor(Math.random() * pool.length)];
+        if (!tiles.includes(randChar) || attempts > 40) {
+            tiles.push(randChar);
+        }
+    }
+    tiles.sort(() => Math.random() - 0.5);
+    builderBankTiles = tiles.map(t => ({ text: t, used: false }));
+    renderBuilderUI();
+}
+
+function renderBuilderUI() {
+    const slotsEl = document.getElementById('builder-slots');
+    const bankEl = document.getElementById('builder-bank');
+
+    let slotsHtml = '';
+    for (let i = 0; i < builderTargetTokens.length; i++) {
+        if (i < builderSelected.length) {
+            let tileIdx = builderSelected[i];
+            slotsHtml += `<button class="slot-chip filled" onclick="removeBuilderSlot(${i})">${builderBankTiles[tileIdx].text}</button>`;
+        } else {
+            slotsHtml += `<div class="slot-chip"></div>`;
+        }
+    }
+    slotsEl.innerHTML = slotsHtml;
+
+    let bankHtml = '';
+    builderBankTiles.forEach((tile, idx) => {
+        bankHtml += `<button class="bank-tile ${tile.used ? 'used' : ''}" onclick="pickBuilderTile(${idx})">${tile.text}</button>`;
+    });
+    bankEl.innerHTML = bankHtml;
+}
+
+function pickBuilderTile(idx) {
+    if (isAnimating) return;
+    if (builderBankTiles[idx].used) return;
+    if (builderSelected.length >= builderTargetTokens.length) return;
+    builderBankTiles[idx].used = true;
+    builderSelected.push(idx);
+    renderBuilderUI();
+}
+
+function removeBuilderSlot(slotIdx) {
+    if (isAnimating) return;
+    let tileIdx = builderSelected[slotIdx];
+    builderBankTiles[tileIdx].used = false;
+    builderSelected.splice(slotIdx, 1);
+    renderBuilderUI();
+}
+
+function clearBuilder() {
+    if (isAnimating) return;
+    builderSelected = [];
+    builderBankTiles.forEach(t => t.used = false);
+    renderBuilderUI();
+}
+
+function revealBuilderHint() {
+    document.getElementById('card-translation').innerText = `${currentCard.topic} · ${currentCard.romaji}`;
+    document.getElementById('builder-hint-btn').style.display = 'none';
+}
+
+function checkBuilderAnswer() {
+    if (isAnimating) return;
+    if (builderSelected.length === 0) return;
+
+    isAnimating = true;
+    let built = builderSelected.map(i => builderBankTiles[i].text).join('');
+    let isCorrect = (built === currentCard.word);
+
+    playSound(isCorrect ? 'correct' : 'incorrect');
+    const slots = document.querySelectorAll('#builder-slots .slot-chip');
+    slots.forEach(s => s.classList.add(isCorrect ? 'correct' : 'incorrect'));
+
+    if (!isCorrect) animateCard('card-shake');
+
+    setTimeout(() => {
+        if (isCorrect) {
+            handleCorrect();
+        } else {
+            tg.showAlert(`Ошибка. Правильно: ${currentCard.word} (${currentCard.romaji})`, function() {
+                handleIncorrect();
+            });
+        }
+    }, 420);
+}
+
+// --- Training Core ---
 function startTraining(mode) {
+    if ((mode === 'builder' || mode === 'mistakes') && !state.isPro) {
+        openProModal(mode);
+        return;
+    }
+
     currentMode = mode;
     initAudio();
     checkStreak();
     
+    let deck = state[state.currentAlphabet];
     let unlocked = state.unlockedRows[state.currentAlphabet];
     let vocab = state.currentAlphabet === 'hiragana' ? hiraganaVocab : katakanaVocab;
     let availableWords = vocab.filter(w => w.reqRow <= unlocked);
     
-    if (currentMode === 'reverse' && availableWords.length === 0) {
+    if ((currentMode === 'reverse' || currentMode === 'builder') && availableWords.length === 0) {
         tg.showAlert("Сначала откройте больше слогов (2+ ряда), чтобы появились слова для этого режима.");
         return;
+    }
+
+    if (currentMode === 'mistakes') {
+        let weakCards = deck.filter(c => c.row <= unlocked && (c.mistakes || 0) > 0);
+        if (weakCards.length === 0) {
+            tg.showAlert("Ошибок пока нет! Потренируйтесь в других режимах — сложные символы автоматически попадут сюда.");
+            return;
+        }
     }
     
     if (currentMode === 'survival') {
@@ -1982,13 +2288,29 @@ function showNextCard() {
     let vocab = state.currentAlphabet === 'hiragana' ? hiraganaVocab : katakanaVocab;
     let availableWords = vocab.filter(w => w.reqRow <= unlocked);
     
+    const charEl = document.getElementById('card-char');
+    charEl.classList.remove('word-prompt');
     document.getElementById('test-mode').style.display = 'none';
     document.getElementById('input-mode').style.display = 'none';
     document.getElementById('draw-mode').style.display = 'none';
+    document.getElementById('builder-mode').style.display = 'none';
+    document.getElementById('builder-hint-btn').style.display = 'none';
     document.getElementById('card-translation').innerText = '';
     
+    // Check if mistakes mode is cleared
+    if (currentMode === 'mistakes') {
+        let weakCards = unlockedCards.filter(c => (c.mistakes || 0) > 0);
+        if (weakCards.length === 0) {
+            fireConfetti();
+            tg.showAlert("Отлично! Все ошибки отработаны.", function() {
+                finishTraining();
+            });
+            return;
+        }
+    }
+
     let useWord = false;
-    if (currentMode === 'reverse') {
+    if (currentMode === 'reverse' || currentMode === 'builder') {
         useWord = true;
     } else if (currentMode === 'classic') {
         useWord = (availableWords.length > 0 && Math.random() < 0.25);
@@ -2000,12 +2322,20 @@ function showNextCard() {
     if (useWord) {
         currentCard = availableWords[Math.floor(Math.random() * availableWords.length)];
         if (currentMode === 'reverse') {
-            document.getElementById('card-char').innerText = currentCard.ru;
+            charEl.innerText = currentCard.ru;
+            charEl.classList.add('word-prompt');
             document.getElementById('card-translation').innerText = currentCard.romaji;
             document.getElementById('test-mode').style.display = 'block';
             renderReverseOptions(currentCard, availableWords, vocab);
+        } else if (currentMode === 'builder') {
+            charEl.innerText = currentCard.ru;
+            charEl.classList.add('word-prompt');
+            document.getElementById('card-translation').innerText = currentCard.topic;
+            document.getElementById('builder-hint-btn').style.display = 'inline-block';
+            document.getElementById('builder-mode').style.display = 'block';
+            setupBuilder(currentCard, deck, unlocked);
         } else {
-            document.getElementById('card-char').innerText = currentCard.word;
+            charEl.innerText = currentCard.word;
             document.getElementById('card-translation').innerText = currentCard.ru;
             document.getElementById('input-mode').style.display = 'block';
             let inputEl = document.getElementById('romaji-input');
@@ -2014,23 +2344,37 @@ function showNextCard() {
             setTimeout(() => inputEl.focus(), 100);
         }
     } else {
-        let maxBuffer = Math.max(0, Math.min(4, unlockedCards.length - 2));
-        let availableCards = unlockedCards.filter(c => !recentCards.includes(c.id));
-        if (availableCards.length === 0) availableCards = unlockedCards;
+        let poolCards = currentMode === 'mistakes'
+            ? unlockedCards.filter(c => (c.mistakes || 0) > 0).sort((a, b) => (b.mistakes || 0) - (a.mistakes || 0))
+            : unlockedCards;
+
+        let maxBuffer = Math.max(0, Math.min(4, poolCards.length - 1));
+        let availableCards = poolCards.filter(c => !recentCards.includes(c.id));
+        if (availableCards.length === 0) availableCards = poolCards;
         
-        currentCard = availableCards[Math.floor(Math.random() * availableCards.length)];
+        if (currentMode === 'mistakes') {
+            // Pick from top hardest available
+            let topSlice = availableCards.slice(0, Math.min(3, availableCards.length));
+            currentCard = topSlice[Math.floor(Math.random() * topSlice.length)];
+        } else {
+            currentCard = availableCards[Math.floor(Math.random() * availableCards.length)];
+        }
+
         recentCards.push(currentCard.id);
         if (recentCards.length > maxBuffer) recentCards.shift();
         
         if (currentMode === 'draw') {
-            document.getElementById('card-char').innerText = currentCard.romaji;
+            charEl.innerText = currentCard.romaji;
             document.getElementById('card-translation').innerText = 'Нарисуйте символ';
             document.getElementById('draw-mode').style.display = 'block';
             document.getElementById('draw-actions').style.display = 'flex';
             document.getElementById('draw-eval').style.display = 'none';
             clearCanvas();
         } else {
-            document.getElementById('card-char').innerText = currentCard.char;
+            charEl.innerText = currentCard.char;
+            if (currentMode === 'mistakes') {
+                document.getElementById('card-translation').innerText = `Ошибок: ${currentCard.mistakes}`;
+            }
             
             if(currentMode === 'survival' || currentCard.level < 2) {
                 document.getElementById('test-mode').style.display = 'block';
@@ -2109,13 +2453,23 @@ function checkOptionAnswer(selected, btnElement, correctAnswer) {
             if(b.innerText === correctAnswer) b.classList.add('correct');
         }
         setTimeout(() => {
-            if (currentMode === 'survival') handleSurvivalMiss();
-            else handleIncorrect();
+            if (currentMode === 'survival') {
+                state.stats.totalWrong++;
+                currentCard.mistakes = (currentCard.mistakes || 0) + 1;
+                saveState();
+                handleSurvivalMiss();
+            } else {
+                handleIncorrect();
+            }
         }, 800);
     } else {
         setTimeout(() => {
             if (currentMode === 'survival') {
                 survScore++;
+                state.stats.totalCorrect++;
+                if (survScore > (state.stats.bestSurvival || 0)) {
+                    state.stats.bestSurvival = survScore;
+                }
                 updateSurvivalUI();
                 incrementStreak();
                 cardsPracticed++;
@@ -2159,21 +2513,27 @@ document.getElementById('romaji-input').addEventListener('keypress', function (e
 });
 
 function handleCorrect() {
-    if (!isWordCard && currentMode !== 'reverse' && currentMode !== 'survival') {
+    state.stats.totalCorrect = (state.stats.totalCorrect || 0) + 1;
+    if (!isWordCard && currentMode !== 'reverse' && currentMode !== 'survival' && currentMode !== 'builder') {
         currentCard.level++;
+        if (currentMode === 'mistakes') {
+            currentCard.mistakes = Math.max(0, (currentCard.mistakes || 0) - 1);
+        }
         checkRowUnlock();
-        saveState();
     }
+    saveState();
     cardsPracticed++;
     incrementStreak();
     showNextCard();
 }
 
 function handleIncorrect() {
-    if (!isWordCard && currentMode !== 'reverse' && currentMode !== 'survival') {
+    state.stats.totalWrong = (state.stats.totalWrong || 0) + 1;
+    if (!isWordCard && currentMode !== 'reverse' && currentMode !== 'survival' && currentMode !== 'builder') {
         currentCard.level = 0;
-        saveState();
+        currentCard.mistakes = (currentCard.mistakes || 0) + 1;
     }
+    saveState();
     cardsPracticed++;
     incrementStreak();
     showNextCard();
